@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>trafinance - Smart Finance Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for beautiful charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons for modern UI icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="h-full text-slate-800 flex flex-col antialiased">
+
+    <!-- APP CONTAINER (React-like State via Alpine-ish JS approach) -->
+    <div id="app" class="min-h-screen flex flex-col w-full">
+
+        <!-- ================= LOGIN PAGE ================= -->
+        <div id="login-page" class="flex-1 flex flex-col justify-center py-12 sm:px-6 lg:px-8 bg-slate-100">
+            <div class="sm:mx-auto sm:w-full sm:max-w-md">
+                <div class="flex justify-center items-center gap-2">
+                    <div class="p-2.5 bg-emerald-600 rounded-xl text-white shadow-lg shadow-emerald-200">
+                        <i data-lucide="wallet" class="w-8 h-8"></i>
+                    </div>
+                    <span class="text-2xl font-bold tracking-tight text-slate-900">tra<span class="text-emerald-600">finance</span></span>
+                </div>
+                <h2 class="mt-6 text-center text-3xl font-extrabold text-slate-900">Masuk ke Akun Anda</h2>
+                <p class="mt-2 text-center text-sm text-slate-600">
+                    Gunakan kredensial admin untuk mengelola keuangan
+                </p>
+            </div>
+
+            <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4">
+                <div class="bg-white py-8 px-4 shadow-xl shadow-slate-200/50 rounded-2xl sm:px-10 border border-slate-100">
+                    <!-- Notification Alert on Login -->
+                    <div id="login-error" class="hidden mb-4 p-3 bg-red-50 border-l-4 border-red-500 rounded text-sm text-red-700 flex items-center gap-2">
+                        <i data-lucide="alert-circle" class="w-4 h-4 flex-shrink-0"></i>
+                        <span id="login-error-msg">Username atau Password salah!</span>
+                    </div>
+
+                    <form id="login-form" class="space-y-6">
+                        <div>
+                            <label for="username" class="block text-sm font-medium text-slate-700">Username</label>
+                            <div class="mt-1 relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                    <i data-lucide="user" class="w-5 h-5"></i>
+                                </div>
+                                <input id="username" name="username" type="text" required value="putra"
+                                    class="appearance-none block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-xl placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-slate-700">Password</label>
+                            <div class="mt-1 relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                    <i data-lucide="lock" class="w-5 h-5"></i>
+                                </div>
+                                <input id="password" name="password" type="password" required value="1234"
+                                    class="appearance-none block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-xl placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <button type="submit"
+                                class="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-md text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-all duration-200">
+                                Masuk sebagai Admin
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="mt-6 border-t border-slate-100 pt-4 text-center">
+                        <span class="text-xs text-slate-400 bg-slate-50 px-2.5 py-1 rounded-full border border-slate-100">
+                            Role: <strong class="text-slate-600">Admin (Pemilik)</strong>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MAIN APP DASHBOARD ================= -->
+        <div id="main-app" class="hidden flex-1 flex flex-col md:flex-row bg-slate-50">
+            
+            <!-- Sidebar (Desktop) -->
+            <aside class="hidden md:flex md:flex-col w-64 bg-slate-900 text-slate-300 border-r border-slate-800">
+                <!-- Brand Logo -->
+                <div class="p-6 border-b border-slate-800 flex items-center gap-2">
+                    <div class="p-2 bg-emerald-600 rounded-lg text-white">
+                        <i data-lucide="wallet" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-xl font-bold tracking-tight text-white">tra<span class="text-emerald-500">finance</span></span>
+                </div>
+
+                <!-- Admin Profile Card -->
+                <div class="p-4 mx-4 my-4 bg-slate-800/60 border border-slate-800 rounded-xl flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-lg shadow-sm">
+                        P
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-sm text-white">Putra</h4>
+                        <p class="text-[11px] text-emerald-400 font-medium tracking-wide uppercase">Admin (Pemilik)</p>
+                    </div>
+                </div>
+
+                <!-- Nav Menu Desktop -->
+                <nav class="flex-1 px-4 space-y-1.5">
+                    <button onclick="switchTab('dashboard')" id="nav-btn-dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-150 bg-emerald-600 text-white">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                        <span>Dashboard</span>
+                    </button>
+                    <button onclick="switchTab('transaksi')" id="nav-btn-transaksi" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-150 text-slate-400 hover:bg-slate-800 hover:text-white">
+                        <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                        <span>Catat Transaksi</span>
+                    </button>
+                    <button onclick="switchTab('budgeting')" id="nav-btn-budgeting" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-150 text-slate-400 hover:bg-slate-800 hover:text-white">
+                        <i data-lucide="pie-chart" class="w-5 h-5"></i>
+                        <span>Budgeting</span>
+                    </button>
+                    <button onclick="switchTab('laporan')" id="nav-btn-laporan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-150 text-slate-400 hover:bg-slate-800 hover:text-white">
+                        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                        <span>Laporan & Statistik</span>
+                    </button>
+                    <button onclick="openCategoryModal()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-150 text-slate-400 hover:bg-slate-800 hover:text-white mt-8">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                        <span>Kelola Kategori</span>
+                    </button>
+                </nav>
+
+                <!-- Logout Button -->
+                <div class="p-4 border-t border-slate-800">
+                    <button onclick="handleLogout()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-red-400 hover:bg-red-900/20 hover:text-red-300 transition-all duration-150">
+                        <i data-lucide="log-out" class="w-5 h-5"></i>
+                        <span>Keluar Aplikasi</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Mobile Navigation (Top Header & Bottom Navbar) -->
+            <div class="md:hidden flex flex-col bg-white border-b border-slate-100 px-4 py-3 sticky top-0 z-40">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-1.5">
+                        <div class="p-1.5 bg-emerald-600 rounded-lg text-white">
+                            <i data-lucide="wallet" class="w-4 h-4"></i>
+                        </div>
+                        <span class="text-lg font-bold tracking-tight text-slate-900">tra<span class="text-emerald-600">finance</span></span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs bg-emerald-50 text-emerald-700 font-semibold px-2 py-0.5 rounded border border-emerald-100">Admin</span>
+                        <button onclick="handleLogout()" class="text-red-600 p-1.5 rounded-lg hover:bg-red-50">
+                            <i data-lucide="log-out" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Nav Bar for Mobile -->
+            <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around py-2.5 px-2 z-40 shadow-lg">
+                <button onclick="switchTab('dashboard')" id="mobile-nav-dashboard" class="mobile-nav-btn flex flex-col items-center gap-1 text-emerald-600">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium">Dashboard</span>
+                </button>
+                <button onclick="switchTab('transaksi')" id="mobile-nav-transaksi" class="mobile-nav-btn flex flex-col items-center gap-1 text-slate-400">
+                    <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium">Transaksi</span>
+                </button>
+                <button onclick="switchTab('budgeting')" id="mobile-nav-budgeting" class="mobile-nav-btn flex flex-col items-center gap-1 text-slate-400">
+                    <i data-lucide="pie-chart" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium">Budgeting</span>
+                </button>
+                <button onclick="switchTab('laporan')" id="mobile-nav-laporan" class="mobile-nav-btn flex flex-col items-center gap-1 text-slate-400">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium">Laporan</span>
+                </button>
+                <button onclick="openCategoryModal()" class="flex flex-col items-center gap-1 text-slate-400">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium">Kategori</span>
+                </button>
+            </div>
+
+            <!-- ================= MAIN CONTENT SPACE ================= -->
+            <main class="flex-1 overflow-y-auto p-4 md:p-8 pb-24 md:pb-8">
+                
+                <!-- Dynamic Header Greeting -->
+                <header class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight" id="greeting-title">Selamat Datang, Putra!</h1>
+                        <p class="text-sm text-slate-500 mt-1">Kelola anggaran & pengeluaran usaha Anda secara pintar.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openAddTransactionModal('pemasukan')" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            Pemasukan
+                        </button>
+                        <button onclick="openAddTransactionModal('pengeluaran')" class="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
+                            <i data-lucide="minus-circle" class="w-4 h-4"></i>
+                            Pengeluaran
+                        </button>
+                    </div>
+                </header>
+
+                <!-- ================= TAB: DASHBOARD ================= -->
+                <div id="tab-dashboard" class="tab-content space-y-6">
+                    <!-- Notification Banner Section (Spends limit warnings) -->
+                    <div id="dashboard-notifications" class="space-y-3">
+                        <!-- Warnings inject dynamically here -->
+                    </div>
+
+                    <!-- Metrics Cards Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Total Pemasukan -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-400 tracking-wide uppercase">Pemasukan Bulan Ini</p>
+                                <h3 id="metric-income" class="text-2xl font-bold text-slate-900 mt-1">Rp 0</h3>
+                            </div>
+                            <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+                                <i data-lucide="arrow-up-right" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+
+                        <!-- Total Pengeluaran -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-400 tracking-wide uppercase">Pengeluaran Bulan Ini</p>
+                                <h3 id="metric-expense" class="text-2xl font-bold text-slate-950 mt-1">Rp 0</h3>
+                            </div>
+                            <div class="p-3 bg-red-50 text-red-600 rounded-xl">
+                                <i data-lucide="arrow-down-left" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+
+                        <!-- Sisa Anggaran Berjalan -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-400 tracking-wide uppercase">Sisa Anggaran Aktif</p>
+                                <h3 id="metric-budget-left" class="text-2xl font-bold text-slate-900 mt-1">Rp 0</h3>
+                            </div>
+                            <div class="p-3 bg-blue-50 text-blue-600 rounded-xl">
+                                <i data-lucide="calculator" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+
+                        <!-- Total Saldo Bersih -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-400 tracking-wide uppercase">Saldo Bersih Total</p>
+                                <h3 id="metric-net-balance" class="text-2xl font-bold text-slate-900 mt-1">Rp 0</h3>
+                            </div>
+                            <div class="p-3 bg-purple-50 text-purple-600 rounded-xl">
+                                <i data-lucide="banknote" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Dashboard Split Content -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Quick Budget Overview progress bars -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm lg:col-span-2 space-y-6">
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-lg font-bold text-slate-900">Pemantauan Anggaran Berjalan</h3>
+                                <button onclick="switchTab('budgeting')" class="text-xs text-emerald-600 hover:text-emerald-700 font-semibold flex items-center gap-1">
+                                    Kelola Anggaran <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                            <div id="dashboard-budget-progress-list" class="space-y-4">
+                                <!-- Progress bars injected here dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Recent Transactions -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between space-y-6">
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-lg font-bold text-slate-900">Transaksi Terakhir</h3>
+                                <button onclick="switchTab('transaksi')" class="text-xs text-emerald-600 hover:text-emerald-700 font-semibold flex items-center gap-1">
+                                    Lihat Semua <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                            <div id="dashboard-recent-transactions" class="space-y-4 flex-1">
+                                <!-- Dynamic recent list -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= TAB: TRANSAKSI ================= -->
+                <div id="tab-transaksi" class="tab-content hidden space-y-6">
+                    <!-- Filter and Controls Row -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col sm:flex-row gap-4 items-center justify-between">
+                        <!-- Search & Type Filter -->
+                        <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                            <div class="relative w-full sm:w-64">
+                                <i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
+                                <input id="tx-search-input" onkeyup="filterTransactions()" type="text" placeholder="Cari transaksi..." class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <select id="tx-type-filter" onchange="filterTransactions()" class="py-2 px-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+                                <option value="all">Semua Tipe</option>
+                                <option value="pemasukan">Pemasukan Only</option>
+                                <option value="pengeluaran">Pengeluaran Only</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Add Quick Trigger -->
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <button onclick="openAddTransactionModal('pemasukan')" class="flex-1 sm:flex-initial py-2 px-4 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Catat Pemasukan
+                            </button>
+                            <button onclick="openAddTransactionModal('pengeluaran')" class="flex-1 sm:flex-initial py-2 px-4 bg-red-50 text-red-700 hover:bg-red-100 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition">
+                                <i data-lucide="minus" class="w-4 h-4"></i> Catat Pengeluaran
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Transaction List Container -->
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-slate-100">
+                                <thead class="bg-slate-50">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Tanggal</th>
+                                        <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Keterangan</th>
+                                        <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Kategori</th>
+                                        <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Tipe</th>
+                                        <th scope="col" class="px-6 py-3.5 class text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Jumlah</th>
+                                        <th scope="col" class="px-6 py-3.5 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">Aksi Admin</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tx-table-body" class="bg-white divide-y divide-slate-100">
+                                    <!-- Dynamic rows of transactions injected here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Empty State -->
+                        <div id="tx-empty-state" class="hidden py-12 text-center">
+                            <i data-lucide="inbox" class="w-12 h-12 text-slate-300 mx-auto mb-2"></i>
+                            <p class="text-sm text-slate-500 font-medium">Tidak ada data transaksi yang cocok.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= TAB: BUDGETING ================= -->
+                <div id="tab-budgeting" class="tab-content hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900">Atur Batas Anggaran Bulanan</h2>
+                            <p class="text-sm text-slate-500">Kendalikan pengeluaran dengan memberi limit atas di tiap kategori.</p>
+                        </div>
+                        <button onclick="openCategoryModal()" class="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition">
+                            <i data-lucide="edit-3" class="w-4 h-4"></i>
+                            Kelola Semua Kategori
+                        </button>
+                    </div>
+
+                    <!-- Budget Cards Grid -->
+                    <div id="budget-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Cards are dynamically rendered via renderBudgetingPage() -->
+                    </div>
+                </div>
+
+                <!-- ================= TAB: LAPORAN ================= -->
+                <div id="tab-laporan" class="tab-content hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        
+                        <!-- Pie Chart & Categories Distribution -->
+                        <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900 mb-1">Distribusi Pengeluaran Kategori</h3>
+                                <p class="text-sm text-slate-500 mb-6">Persentase alokasi dana aktual bulan berjalan.</p>
+                            </div>
+                            <div class="relative w-full max-w-[280px] md:max-w-[320px] mx-auto aspect-square flex items-center justify-center">
+                                <canvas id="expensePieChart"></canvas>
+                            </div>
+                            <div id="laporan-category-breakdown" class="mt-6 grid grid-cols-2 gap-3 text-xs">
+                                <!-- Dynamic dynamic category indicators with percentages -->
+                            </div>
+                        </div>
+
+                        <!-- Recap & Metrics -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between space-y-6">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900 mb-1">Rekapitulasi Finansial</h3>
+                                <p class="text-sm text-slate-500">Ringkasan perbandingan masuk vs keluar.</p>
+                            </div>
+
+                            <div class="space-y-4">
+                                <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center">
+                                            <i data-lucide="trending-up" class="w-4 h-4"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Total Pemasukan</p>
+                                            <h4 id="recap-total-income" class="font-bold text-slate-900 text-base">Rp 0</h4>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 rounded-full bg-red-100 text-red-800 flex items-center justify-center">
+                                            <i data-lucide="trending-down" class="w-4 h-4"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Total Pengeluaran</p>
+                                            <h4 id="recap-total-expense" class="font-bold text-slate-900 text-base">Rp 0</h4>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-800 flex items-center justify-center">
+                                            <i data-lucide="percent" class="w-4 h-4"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Rasio Pengeluaran</p>
+                                            <h4 id="recap-expense-ratio" class="font-bold text-slate-900 text-base">0%</h4>
+                                        </div>
+                                    </div>
+                                    <span id="recap-ratio-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full">Sehat</span>
+                                </div>
+                            </div>
+
+                            <!-- Year Overview Info -->
+                            <div class="pt-4 border-t border-slate-100">
+                                <div class="flex justify-between text-xs text-slate-400 font-medium">
+                                    <span>Tahun Berjalan</span>
+                                    <span class="text-slate-800 font-semibold" id="recap-year-label">2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+
+    </div>
+
+
+    <!-- ======================================================= -->
+    <!-- ======================= MODALS ======================= -->
+    <!-- ======================================================= -->
+
+    <!-- Modal 1: Catat Transaksi Baru (Pemasukan / Pengeluaran) -->
+    <div id="modal-add-transaction" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-xl overflow-hidden border border-slate-100 flex flex-col">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="font-bold text-slate-900 flex items-center gap-2 text-base">
+                    <span id="modal-tx-icon-container" class="p-1.5 rounded-lg text-white">
+                        <i data-lucide="plus" id="modal-tx-icon" class="w-4 h-4"></i>
+                    </span>
+                    <span id="modal-tx-title">Catat Transaksi</span>
+                </h3>
+                <button onclick="closeAddTransactionModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Form -->
+            <form id="transaction-form" onsubmit="handleSaveTransaction(event)" class="p-6 space-y-4">
+                <input type="hidden" id="form-tx-id">
+                <input type="hidden" id="form-tx-type" value="pemasukan">
+
+                <!-- Kategori -->
+                <div>
+                    <label for="form-tx-category" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Kategori</label>
+                    <select id="form-tx-category" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+                        <!-- Options filled via JavaScript -->
+                    </select>
+                </div>
+
+                <!-- Jumlah (Amount) -->
+                <div>
+                    <label for="form-tx-amount" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Jumlah (Rp)</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-semibold text-sm">
+                            Rp
+                        </div>
+                        <input id="form-tx-amount" type="number" required min="1" placeholder="Contoh: 150000" class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <!-- Tanggal -->
+                <div>
+                    <label for="form-tx-date" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Tanggal</label>
+                    <input id="form-tx-date" type="date" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <!-- Keterangan / Deskripsi -->
+                <div>
+                    <label for="form-tx-desc" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Keterangan / Deskripsi</label>
+                    <input id="form-tx-desc" type="text" placeholder="Contoh: Gaji bulanan pokok" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <!-- Action Button -->
+                <div class="pt-4 flex gap-2">
+                    <button type="button" onclick="closeAddTransactionModal()" class="flex-1 py-2.5 border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 font-semibold text-sm transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-sm transition">
+                        Simpan Transaksi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Kelola / Edit Kategori -->
+    <div id="modal-manage-categories" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden border border-slate-100 flex flex-col h-[550px]">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center flex-shrink-0">
+                <h3 class="font-bold text-slate-900 flex items-center gap-2 text-base">
+                    <span class="p-1.5 bg-emerald-600 rounded-lg text-white">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                    </span>
+                    <span>Kelola Kategori Transaksi</span>
+                </h3>
+                <button onclick="closeCategoryModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 flex flex-col flex-1 overflow-y-auto space-y-6">
+                <!-- Tambah Kategori Baru -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/60">
+                    <h4 class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Tambah Kategori Baru</h4>
+                    <form id="category-add-form" onsubmit="handleAddCategory(event)" class="flex flex-col sm:flex-row gap-2">
+                        <input id="new-cat-name" type="text" required placeholder="Nama Kategori..." class="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <select id="new-cat-type" class="px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+                            <option value="pemasukan">Pemasukan</option>
+                            <option value="pengeluaran">Pengeluaran</option>
+                        </select>
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-4 py-2 rounded-xl transition flex items-center justify-center gap-1">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah
+                        </button>
+                    </form>
+                </div>
+
+                <!-- List Kategori Saat Ini -->
+                <div class="flex-1 flex flex-col">
+                    <h4 class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Daftar Kategori</h4>
+                    <div class="flex-1 border border-slate-100 rounded-xl overflow-hidden overflow-y-auto divide-y divide-slate-100">
+                        <!-- Income Category List header -->
+                        <div class="bg-emerald-50/50 px-4 py-1.5 text-[11px] font-bold text-emerald-800 tracking-wider uppercase">Pemasukan</div>
+                        <div id="category-list-income" class="divide-y divide-slate-100">
+                            <!-- Filled dynamically -->
+                        </div>
+                        
+                        <!-- Expense Category List header -->
+                        <div class="bg-red-50/50 px-4 py-1.5 text-[11px] font-bold text-red-800 tracking-wider uppercase">Pengeluaran</div>
+                        <div id="category-list-expense" class="divide-y divide-slate-100">
+                            <!-- Filled dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 text-right flex-shrink-0">
+                <button onclick="closeCategoryModal()" class="px-4 py-2 bg-slate-900 text-white rounded-xl text-sm font-semibold hover:bg-slate-800 transition">Selesai</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Update Anggaran Per Kategori -->
+    <div id="modal-update-budget" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl w-full max-w-sm shadow-xl overflow-hidden border border-slate-100">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="font-bold text-slate-900 flex items-center gap-2 text-base">
+                    <i data-lucide="piggy-bank" class="w-5 h-5 text-emerald-600"></i>
+                    <span>Atur Batas Anggaran</span>
+                </h3>
+                <button onclick="closeUpdateBudgetModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Form -->
+            <form id="budget-form" onsubmit="handleSaveBudgetLimit(event)" class="p-6 space-y-4">
+                <input type="hidden" id="budget-category-key">
+                <div>
+                    <span class="block text-xs font-bold text-slate-400 uppercase tracking-wider">Kategori</span>
+                    <span id="budget-category-display" class="block font-bold text-slate-800 text-lg mt-1">-</span>
+                </div>
+                <div>
+                    <label for="budget-limit-input" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Limit Bulanan Baru (Rp)</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-semibold text-sm">
+                            Rp
+                        </div>
+                        <input id="budget-limit-input" type="number" required min="0" placeholder="Contoh: 1000000" class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div class="pt-4 flex gap-2">
+                    <button type="button" onclick="closeUpdateBudgetModal()" class="flex-1 py-2.5 border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 font-semibold text-sm transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-sm transition">
+                        Update Anggaran
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast (Non-blocking replacement for alert) -->
+    <div id="toast" class="fixed top-5 right-5 z-50 bg-slate-900 text-white py-3 px-5 rounded-2xl flex items-center gap-2.5 shadow-lg transform translate-y-12 opacity-0 pointer-events-none transition-all duration-300">
+        <i data-lucide="check-circle" id="toast-icon" class="w-5 h-5 text-emerald-400"></i>
+        <span id="toast-msg" class="text-sm font-medium">Berhasil disimpan!</span>
+    </div>
+
+
+    <!-- ======================================================= -->
+    <!-- ================= CORE APP SCRIPT ===================== -->
+    <!-- ======================================================= -->
+    <script>
+        // --- 1. STATE & LOCAL DATABASE (IN-MEMORY WITH LOCALSTORAGE OPTION AS FALLBACK) ---
+        let state = {
+            isLoggedIn: false,
+            currentUser: null,
+            transactions: [],
+            categories: {
+                pemasukan: ['Gaji', 'Bonus', 'Investasi', 'Lain-lain'],
+                pengeluaran: ['Makan', 'Transportasi', 'Cicilan', 'Hiburan', 'Kebutuhan Rumah']
+            },
+            budgetLimits: {
+                'Makan': 1500000,
+                'Transportasi': 500000,
+                'Cicilan': 2000000,
+                'Hiburan': 1000000,
+                'Kebutuhan Rumah': 1500000
+            }
+        };
+
+        // Static Mock Data to make application gorgeous on startup
+        const MOCK_TRANSACTIONS = [
+            { id: '1', type: 'pemasukan', category: 'Gaji', amount: 8500000, date: '2026-05-01', description: 'Gaji Pokok Kantor Utama' },
+            { id: '2', type: 'pemasukan', category: 'Bonus', amount: 1500000, date: '2026-05-10', description: 'Bonus Proyek Berhasil' },
+            { id: '3', type: 'pengeluaran', category: 'Makan', amount: 450000, date: '2026-05-12', description: 'Makan Malam Bersama Partner Kerja' },
+            { id: '4', type: 'pengeluaran', category: 'Cicilan', amount: 2000000, date: '2026-05-15', description: 'Cicilan Laptop Kantor' },
+            { id: '5', type: 'pengeluaran', category: 'Transportasi', amount: 150000, date: '2026-05-18', description: 'Bensin & Tol Operasional' },
+            { id: '6', type: 'pengeluaran', category: 'Makan', amount: 1200000, date: '2026-05-20', description: 'Belanja Bahan Pangan Bulanan Supermarket' },
+            { id: '7', type: 'pengeluaran', category: 'Hiburan', amount: 350000, date: '2026-05-22', description: 'Langganan Software & Streaming' }
+        ];
+
+        // --- 2. INITIALIZATION ---
+        window.addEventListener('DOMContentLoaded', () => {
+            // Load state from localStorage if exists
+            const savedState = localStorage.getItem('trafinance_state');
+            if (savedState) {
+                try {
+                    state = JSON.parse(savedState);
+                    // Always reset login on reload
+                    state.isLoggedIn = false;
+                    state.currentUser = null;
+                } catch (e) {
+                    initDefaultData();
+                }
+            } else {
+                initDefaultData();
+            }
+
+            initLogin();
+            lucide.createIcons();
+        });
+
+        function initDefaultData() {
+            state.transactions = [...MOCK_TRANSACTIONS];
+            saveStateToStorage();
+        }
+
+        function saveStateToStorage() {
+            localStorage.setItem('trafinance_state', JSON.stringify(state));
+        }
+
+        // --- 3. TOAST NOTIFICATION UTILITY ---
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.innerText = message;
+
+            if (type === 'success') {
+                toastIcon.innerHTML = `<i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>`;
+                toastIcon.className = "text-emerald-400";
+            } else if (type === 'warning') {
+                toastIcon.innerHTML = `<i data-lucide="alert-triangle" class="w-5 h-5 text-amber-500"></i>`;
+                toastIcon.className = "text-amber-500";
+            } else {
+                toastIcon.innerHTML = `<i data-lucide="info" class="w-5 h-5 text-blue-400"></i>`;
+                toastIcon.className = "text-blue-400";
+            }
+
+            lucide.createIcons();
+
+            // Slide in & Fade in
+            toast.classList.remove('translate-y-12', 'opacity-0', 'pointer-events-none');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-12', 'opacity-0', 'pointer-events-none');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3000);
+        }
+
+        // --- 4. AUTHENTICATION CONTROLLER ---
+        function initLogin() {
+            const loginForm = document.getElementById('login-form');
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const userVal = document.getElementById('username').value.trim();
+                const passVal = document.getElementById('password').value.trim();
+                const errorBox = document.getElementById('login-error');
+
+                if (userVal === 'putra' && passVal === '1234') {
+                    // Success login
+                    state.isLoggedIn = true;
+                    state.currentUser = { username: 'putra', role: 'admin' };
+                    saveStateToStorage();
+
+                    // Switch Screen UI
+                    document.getElementById('login-page').classList.add('hidden');
+                    document.getElementById('main-app').classList.remove('hidden');
+                    errorBox.classList.add('hidden');
+
+                    showToast("Login Berhasil! Selamat Datang Admin Putra.", 'success');
+                    
+                    // Render UI Dashboard components
+                    refreshAllUI();
+                } else {
+                    // Invalid Credentials
+                    errorBox.classList.remove('hidden');
+                    document.getElementById('login-error-msg').innerText = "Username/Password Salah! Masuk sebagai putra / 1234.";
+                }
+            });
+        }
+
+        function handleLogout() {
+            state.isLoggedIn = false;
+            state.currentUser = null;
+            saveStateToStorage();
+
+            // Clear credentials values
+            document.getElementById('password').value = "";
+
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('login-page').classList.remove('hidden');
+            showToast("Anda telah keluar secara aman.", "info");
+        }
+
+
+        // --- 5. TAB NAVIGATION SYSTEM ---
+        let activeTab = 'dashboard';
+        function switchTab(tabId) {
+            activeTab = tabId;
+            
+            // Hide all views
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            
+            // Show target view
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            // Reset desktop sidebar indicators
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-600', 'text-white');
+                btn.classList.add('text-slate-400', 'hover:bg-slate-800', 'hover:text-white');
+            });
+            // Mark active desktop sidebar indicator
+            const activeDesktopBtn = document.getElementById(`nav-btn-${tabId}`);
+            if (activeDesktopBtn) {
+                activeDesktopBtn.classList.remove('text-slate-400', 'hover:bg-slate-800', 'hover:text-white');
+                activeDesktopBtn.classList.add('bg-emerald-600', 'text-white');
+            }
+
+            // Reset mobile bottom nav indicators
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                btn.classList.remove('text-emerald-600');
+                btn.classList.add('text-slate-400');
+            });
+            // Mark active mobile indicator
+            const activeMobileBtn = document.getElementById(`mobile-nav-${tabId}`);
+            if (activeMobileBtn) {
+                activeMobileBtn.classList.remove('text-slate-400');
+                activeMobileBtn.classList.add('text-emerald-600');
+            }
+
+            // Specific Tab Activations
+            if (tabId === 'dashboard') {
+                renderDashboard();
+            } else if (tabId === 'transaksi') {
+                renderTransactionTable();
+            } else if (tabId === 'budgeting') {
+                renderBudgetingPage();
+            } else if (tabId === 'laporan') {
+                renderLaporanPage();
+            }
+        }
+
+
+        // --- 6. UTILITY FUNCTIONS (CURRENCY & DATES) ---
+        function formatIDR(num) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                maximumFractionDigits: 0
+            }).format(num);
+        }
+
+        function getMonthlySums() {
+            // Filter transactions based on current month (May 2026 based on mock data & calendar)
+            // But we will take current date context of the app which is 2026-05-26
+            const currentYear = 2026;
+            const currentMonth = 4; // May (0-indexed in Date, but we check date strings)
+            
+            let totalIncome = 0;
+            let totalExpense = 0;
+
+            state.transactions.forEach(tx => {
+                const txDate = new Date(tx.date);
+                if (txDate.getFullYear() === currentYear && txDate.getMonth() === currentMonth) {
+                    if (tx.type === 'pemasukan') {
+                        totalIncome += tx.amount;
+                    } else {
+                        totalExpense += tx.amount;
+                    }
+                }
+            });
+
+            return { totalIncome, totalExpense };
+        }
+
+        function getCategorySpending(category) {
+            const currentYear = 2026;
+            const currentMonth = 4; // May
+            
+            return state.transactions
+                .filter(tx => tx.type === 'pengeluaran' && tx.category === category)
+                .filter(tx => {
+                    const txDate = new Date(tx.date);
+                    return txDate.getFullYear() === currentYear && txDate.getMonth() === currentMonth;
+                })
+                .reduce((sum, tx) => sum + tx.amount, 0);
+        }
+
+        function refreshAllUI() {
+            // Master refresh call
+            renderDashboard();
+            renderTransactionTable();
+            renderBudgetingPage();
+            renderLaporanPage();
+            lucide.createIcons();
+        }
+
+
+        // --- 7. RENDERERS ---
+
+        // A. DASHBOARD VIEW RENDERER
+        function renderDashboard() {
+            const { totalIncome, totalExpense } = getMonthlySums();
+            
+            // Total overall net balance (inclusive of all history)
+            const overallNet = state.transactions.reduce((sum, tx) => {
+                return tx.type === 'pemasukan' ? sum + tx.amount : sum - tx.amount;
+            }, 0);
+
+            // Compute total budget set for categories
+            const totalSetBudget = Object.values(state.budgetLimits).reduce((a, b) => a + b, 0);
+            const remainingBudget = Math.max(0, totalSetBudget - totalExpense);
+
+            // Populate dashboard card elements
+            document.getElementById('metric-income').innerText = formatIDR(totalIncome);
+            document.getElementById('metric-expense').innerText = formatIDR(totalExpense);
+            document.getElementById('metric-budget-left').innerText = formatIDR(remainingBudget);
+            document.getElementById('metric-net-balance').innerText = formatIDR(overallNet);
+
+            // Generate Notifications / Limit Warning
+            const notifyContainer = document.getElementById('dashboard-notifications');
+            notifyContainer.innerHTML = ''; // Reset
+
+            let notificationsCount = 0;
+
+            // Check warning limits
+            Object.keys(state.budgetLimits).forEach(cat => {
+                const currentSpending = getCategorySpending(cat);
+                const limit = state.budgetLimits[cat];
+
+                if (limit > 0 && currentSpending > limit) {
+                    notificationsCount++;
+                    const diff = currentSpending - limit;
+                    
+                    const banner = document.createElement('div');
+                    banner.className = "p-4 bg-red-50 border-l-4 border-red-600 rounded-xl flex items-start gap-3 shadow-sm";
+                    banner.innerHTML = `
+                        <div class="p-1 bg-red-100 text-red-700 rounded-lg flex-shrink-0">
+                            <i data-lucide="bell" class="w-4 h-4"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="text-sm font-bold text-red-950">Pengeluaran Melebihi Limit Anggaran</h4>
+                            <p class="text-xs text-red-700 mt-1">Kategori <strong class="underline">${cat}</strong> telah melampaui limit anggaran Rp ${formatIDR(limit)} dengan total pengeluaran <strong class="font-bold">${formatIDR(currentSpending)}</strong> (Kelebihan ${formatIDR(diff)}!).</p>
+                        </div>
+                        <button onclick="switchTab('budgeting')" class="text-xs font-semibold text-red-700 hover:underline flex-shrink-0 flex items-center gap-0.5">Atur Anggaran <i data-lucide="chevron-right" class="w-3 h-3"></i></button>
+                    `;
+                    notifyContainer.appendChild(banner);
+                }
+            });
+
+            // If no alerts
+            if (notificationsCount === 0) {
+                const infoBanner = document.createElement('div');
+                infoBanner.className = "p-4 bg-emerald-50/50 border border-emerald-100 rounded-xl flex items-center gap-2.5 text-xs text-emerald-800 font-medium";
+                infoBanner.innerHTML = `
+                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 flex-shrink-0"></i>
+                    <span>Sistem Pintar trafinance aktif. Semua pengeluaran Anda saat ini masih berada di bawah limit anggaran bulanan yang ditentukan.</span>
+                `;
+                notifyContainer.appendChild(infoBanner);
+            }
+
+            // Dashboard Budget Progress Bars
+            const progressList = document.getElementById('dashboard-budget-progress-list');
+            progressList.innerHTML = '';
+
+            const expenseCategories = state.categories.pengeluaran;
+            expenseCategories.forEach(cat => {
+                const limit = state.budgetLimits[cat] || 0;
+                const spend = getCategorySpending(cat);
+                const pct = limit > 0 ? Math.min(100, Math.round((spend / limit) * 100)) : 0;
+                
+                let barColor = "bg-emerald-500";
+                if (pct >= 100) barColor = "bg-red-500";
+                else if (pct >= 80) barColor = "bg-amber-500";
+
+                const progressItem = document.createElement('div');
+                progressItem.className = "space-y-1.5";
+                progressItem.innerHTML = `
+                    <div class="flex justify-between text-xs font-semibold">
+                        <span class="text-slate-700">${cat}</span>
+                        <span class="text-slate-500">${formatIDR(spend)} / <span class="text-slate-400">${limit > 0 ? formatIDR(limit) : 'Belum Atur'}</span> (${pct}%)</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2">
+                        <div class="${barColor} h-2 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                progressList.appendChild(progressItem);
+            });
+
+            // Recent Transactions (Limit 4)
+            const recentContainer = document.getElementById('dashboard-recent-transactions');
+            recentContainer.innerHTML = '';
+
+            const sortedTxs = [...state.transactions].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 4);
+
+            if (sortedTxs.length === 0) {
+                recentContainer.innerHTML = `
+                    <div class="py-6 text-center text-xs text-slate-400">Belum ada transaksi.</div>
+                `;
+            } else {
+                sortedTxs.forEach(tx => {
+                    const isIncome = tx.type === 'pemasukan';
+                    const listEl = document.createElement('div');
+                    listEl.className = "flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 transition";
+                    listEl.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <div class="p-2 rounded-xl ${isIncome ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}">
+                                <i data-lucide="${isIncome ? 'arrow-up-right' : 'arrow-down-left'}" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-semibold text-slate-800">${tx.description || tx.category}</h4>
+                                <span class="text-[10px] text-slate-400">${tx.category} &bull; ${tx.date}</span>
+                            </div>
+                        </div>
+                        <span class="text-sm font-bold ${isIncome ? 'text-emerald-600' : 'text-slate-800'}">
+                            ${isIncome ? '+' : '-'}${formatIDR(tx.amount)}
+                        </span>
+                    `;
+                    recentContainer.appendChild(listEl);
+                });
+            }
+
+            lucide.createIcons();
+        }
+
+        // B. TRANSACTION TABLE RENDERER
+        function renderTransactionTable() {
+            const tableBody = document.getElementById('tx-table-body');
+            const emptyState = document.getElementById('tx-empty-state');
+            tableBody.innerHTML = '';
+
+            // Search and type filters
+            const searchVal = document.getElementById('tx-search-input').value.toLowerCase();
+            const typeFilter = document.getElementById('tx-type-filter').value;
+
+            // Filter lists
+            const filtered = state.transactions.filter(tx => {
+                const matchesSearch = (tx.description && tx.description.toLowerCase().includes(searchVal)) || 
+                                      tx.category.toLowerCase().includes(searchVal);
+                const matchesType = typeFilter === 'all' || tx.type === typeFilter;
+                return matchesSearch && matchesType;
+            });
+
+            // Sort by Date descending
+            filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                
+                filtered.forEach(tx => {
+                    const isIncome = tx.type === 'pemasukan';
+                    const row = document.createElement('tr');
+                    row.className = "hover:bg-slate-50/50 transition";
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-xs font-medium text-slate-500">${tx.date}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-slate-800">${tx.description || '-'}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-xs font-medium text-slate-600">
+                            <span class="px-2 py-1 rounded-full bg-slate-100 border border-slate-200">${tx.category}</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-xs font-semibold">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${isIncome ? 'bg-emerald-50 text-emerald-800 border border-emerald-100' : 'bg-red-50 text-red-800 border border-red-100'}">
+                                <span class="w-1.5 h-1.5 rounded-full ${isIncome ? 'bg-emerald-600' : 'bg-red-600'}"></span>
+                                ${isIncome ? 'Pemasukan' : 'Pengeluaran'}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-right ${isIncome ? 'text-emerald-600' : 'text-slate-800'}">
+                            ${isIncome ? '+' : '-'}${formatIDR(tx.amount)}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-center text-xs font-medium space-x-1.5">
+                            <button onclick="handleEditTransaction('${tx.id}')" class="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 rounded-lg transition" title="Edit Transaksi">
+                                <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="handleDeleteTransaction('${tx.id}')" class="p-1.5 bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 rounded-lg transition" title="Hapus Transaksi">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+
+            lucide.createIcons();
+        }
+
+        function filterTransactions() {
+            renderTransactionTable();
+        }
+
+
+        // C. BUDGETING VIEW RENDERER
+        function renderBudgetingPage() {
+            const container = document.getElementById('budget-cards-grid');
+            container.innerHTML = '';
+
+            const expenseCategories = state.categories.pengeluaran;
+
+            expenseCategories.forEach(cat => {
+                const limit = state.budgetLimits[cat] || 0;
+                const spend = getCategorySpending(cat);
+                const pct = limit > 0 ? Math.min(100, Math.round((spend / limit) * 100)) : 0;
+                
+                let progressColor = "bg-emerald-500";
+                let textStatus = "text-emerald-700 bg-emerald-50 border border-emerald-100";
+                let statusLabel = "Aman";
+
+                if (pct >= 100) {
+                    progressColor = "bg-red-500";
+                    textStatus = "text-red-700 bg-red-50 border border-red-100";
+                    statusLabel = "Melebihi Limit";
+                } else if (pct >= 80) {
+                    progressColor = "bg-amber-500";
+                    textStatus = "text-amber-700 bg-amber-50 border border-amber-100";
+                    statusLabel = "Waspada";
+                }
+
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl p-5 border border-slate-100 shadow-sm space-y-4 flex flex-col justify-between";
+                card.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-start">
+                            <h3 class="font-bold text-slate-950 text-base flex items-center gap-1.5">
+                                <i data-lucide="tag" class="w-4 h-4 text-slate-400"></i>
+                                ${cat}
+                            </h3>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${textStatus}">${statusLabel}</span>
+                        </div>
+                        <div class="flex items-baseline gap-1 mt-1">
+                            <span class="text-xs text-slate-400 font-medium">Batas:</span>
+                            <span class="text-sm font-bold text-slate-700">${limit > 0 ? formatIDR(limit) : 'Belum ditentukan'}</span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar Component -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs font-semibold text-slate-500">
+                            <span>Terpakai: ${formatIDR(spend)}</span>
+                            <span>${pct}%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2">
+                            <div class="${progressColor} h-2 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+
+                    <button onclick="openUpdateBudgetModal('${cat}', ${limit})" class="w-full py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold hover:bg-slate-100 text-slate-700 transition flex items-center justify-center gap-1">
+                        <i data-lucide="sliders" class="w-3.5 h-3.5"></i> Atur Limit Anggaran
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+
+        // D. LAPORAN & STATISTIK RENDERER
+        let expensePieChartInstance = null;
+        function renderLaporanPage() {
+            const { totalIncome, totalExpense } = getMonthlySums();
+            
+            // Render text metrics
+            document.getElementById('recap-total-income').innerText = formatIDR(totalIncome);
+            document.getElementById('recap-total-expense').innerText = formatIDR(totalExpense);
+            
+            // Year dynamic label
+            document.getElementById('recap-year-label').innerText = "2026";
+
+            // Calculat relative ratio of expenditures to incomes
+            let ratio = 0;
+            if (totalIncome > 0) {
+                ratio = Math.round((totalExpense / totalIncome) * 100);
+            } else if (totalExpense > 0) {
+                ratio = 100;
+            }
+
+            document.getElementById('recap-expense-ratio').innerText = `${ratio}%`;
+
+            // Adjust health status badge
+            const badge = document.getElementById('recap-ratio-badge');
+            if (ratio > 100) {
+                badge.innerText = "Kritis (Besar Pasak)";
+                badge.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-red-100 text-red-800 border border-red-200";
+            } else if (ratio > 75) {
+                badge.innerText = "Boros";
+                badge.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200";
+            } else {
+                badge.innerText = "Sehat";
+                badge.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200";
+            }
+
+            // Prepare Chart Data
+            const expenseCategories = state.categories.pengeluaran;
+            const spendings = expenseCategories.map(cat => getCategorySpending(cat));
+            const activeCategories = [];
+            const activeSpendings = [];
+
+            // Filter out 0 spendings for prettier diagram representation
+            expenseCategories.forEach((cat, index) => {
+                if (spendings[index] > 0) {
+                    activeCategories.push(cat);
+                    activeSpendings.push(spendings[index]);
+                }
+            });
+
+            // Fallback if zero expenses in database
+            if (activeCategories.length === 0) {
+                activeCategories.push("Belum ada pengeluaran");
+                activeSpendings.push(1); // placeholder representation
+            }
+
+            // Colors setup
+            const borderColors = [
+                '#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', 
+                '#ec4899', '#14b8a6', '#6366f1', '#f43f5e'
+            ];
+
+            // Render/Update Chart.js Pie Diagram instance
+            const ctx = document.getElementById('expensePieChart').getContext('2d');
+            
+            if (expensePieChartInstance) {
+                expensePieChartInstance.destroy();
+            }
+
+            expensePieChartInstance = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: activeCategories,
+                    datasets: [{
+                        data: activeSpendings,
+                        backgroundColor: borderColors.slice(0, activeCategories.length),
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false // We render custom clean markup legend
+                        }
+                    }
+                }
+            });
+
+            // Generate Custom Clean Indicators
+            const indicatorGrid = document.getElementById('laporan-category-breakdown');
+            indicatorGrid.innerHTML = '';
+
+            // Calculate total non-zero expense
+            const grandTotalExpense = spendings.reduce((a, b) => a + b, 0);
+
+            expenseCategories.forEach((cat, idx) => {
+                const amount = getCategorySpending(cat);
+                const percent = grandTotalExpense > 0 ? Math.round((amount / grandTotalExpense) * 100) : 0;
+                const dotColor = borderColors[idx % borderColors.length];
+
+                const indicator = document.createElement('div');
+                indicator.className = "flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-50 transition duration-150";
+                indicator.innerHTML = `
+                    <span class="w-3 h-3 rounded-full flex-shrink-0" style="background-color: ${dotColor}"></span>
+                    <div class="flex-1 min-w-0">
+                        <p class="font-semibold text-slate-700 truncate">${cat}</p>
+                        <p class="text-[10px] text-slate-400 font-medium">${formatIDR(amount)} (${percent}%)</p>
+                    </div>
+                `;
+                indicatorGrid.appendChild(indicator);
+            });
+        }
+
+
+        // --- 8. TRANSACTION FORMS CONTROLLER ---
+        function openAddTransactionModal(type = 'pemasukan') {
+            const form = document.getElementById('transaction-form');
+            form.reset();
+
+            // Setup state variable IDs
+            document.getElementById('form-tx-id').value = '';
+            document.getElementById('form-tx-type').value = type;
+
+            // Date default to current input date local format (YYYY-MM-DD)
+            const todayStr = new Date().toISOString().substring(0, 10);
+            document.getElementById('form-tx-date').value = todayStr;
+
+            // Adjust aesthetic color schema depending on transaction side
+            const iconContainer = document.getElementById('modal-tx-icon-container');
+            const iconEl = document.getElementById('modal-tx-icon');
+            const titleEl = document.getElementById('modal-tx-title');
+
+            titleEl.innerText = `Catat ${type.toUpperCase()}`;
+            if (type === 'pemasukan') {
+                iconContainer.className = "p-1.5 rounded-lg bg-emerald-600 text-white";
+                iconEl.setAttribute('data-lucide', 'plus');
+            } else {
+                iconContainer.className = "p-1.5 rounded-lg bg-red-600 text-white";
+                iconEl.setAttribute('data-lucide', 'minus');
+            }
+
+            // Populate Category Select Element based on incoming Transaction Type
+            populateCategoriesSelect(type);
+
+            lucide.createIcons();
+            document.getElementById('modal-add-transaction').classList.remove('hidden');
+        }
+
+        function populateCategoriesSelect(type, selectedValue = '') {
+            const selectEl = document.getElementById('form-tx-category');
+            selectEl.innerHTML = ''; // reset
+
+            const targetCategories = state.categories[type];
+            targetCategories.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.innerText = cat;
+                if (cat === selectedValue) {
+                    opt.selected = true;
+                }
+                selectEl.appendChild(opt);
+            });
+        }
+
+        function closeAddTransactionModal() {
+            document.getElementById('modal-add-transaction').classList.add('hidden');
+        }
+
+        function handleSaveTransaction(event) {
+            event.preventDefault();
+
+            const txId = document.getElementById('form-tx-id').value;
+            const type = document.getElementById('form-tx-type').value;
+            const category = document.getElementById('form-tx-category').value;
+            const amount = parseInt(document.getElementById('form-tx-amount').value);
+            const date = document.getElementById('form-tx-date').value;
+            const description = document.getElementById('form-tx-desc').value.trim();
+
+            if (!category || !amount || !date) {
+                showToast("Semua field wajib diisi!", "warning");
+                return;
+            }
+
+            if (txId) {
+                // UPDATE / EDIT OPERATION
+                const index = state.transactions.findIndex(t => t.id === txId);
+                if (index !== -1) {
+                    state.transactions[index] = { id: txId, type, category, amount, date, description };
+                    showToast("Transaksi Berhasil Diperbarui!", "success");
+                }
+            } else {
+                // CREATE OPERATION
+                const newTx = {
+                    id: Date.now().toString(),
+                    type,
+                    category,
+                    amount,
+                    date,
+                    description
+                };
+                state.transactions.push(newTx);
+                showToast("Transaksi Berhasil Dicatat!", "success");
+
+                // Trigger Smart Push Alert instantly if spending limit warnings are crossed
+                if (type === 'pengeluaran') {
+                    const limit = state.budgetLimits[category] || 0;
+                    const spending = getCategorySpending(category);
+                    if (limit > 0 && spending > limit) {
+                        showToast(`Anggaran ${category} melampaui batas bulanan!`, "warning");
+                    }
+                }
+            }
+
+            saveStateToStorage();
+            closeAddTransactionModal();
+            refreshAllUI();
+        }
+
+        // EDIT / TRASH FLOW
+        function handleEditTransaction(id) {
+            const tx = state.transactions.find(t => t.id === id);
+            if (!tx) return;
+
+            openAddTransactionModal(tx.type);
+            
+            // Set input values to target edits
+            document.getElementById('form-tx-id').value = tx.id;
+            document.getElementById('form-tx-type').value = tx.type;
+            document.getElementById('form-tx-amount').value = tx.amount;
+            document.getElementById('form-tx-date').value = tx.date;
+            document.getElementById('form-tx-desc').value = tx.description || '';
+            
+            // Re-populate and make sure correct selected
+            populateCategoriesSelect(tx.type, tx.category);
+        }
+
+        function handleDeleteTransaction(id) {
+            if (confirm("Apakah Anda yakin ingin menghapus data transaksi ini?")) {
+                state.transactions = state.transactions.filter(t => t.id !== id);
+                saveStateToStorage();
+                showToast("Transaksi telah berhasil dihapus.", "success");
+                refreshAllUI();
+            }
+        }
+
+
+        // --- 9. BUDGETING LIMIT UPDATER CONTROLLER ---
+        function openUpdateBudgetModal(category, currentLimit) {
+            document.getElementById('budget-category-key').value = category;
+            document.getElementById('budget-category-display').innerText = category;
+            document.getElementById('budget-limit-input').value = currentLimit;
+
+            document.getElementById('modal-update-budget').classList.remove('hidden');
+        }
+
+        function closeUpdateBudgetModal() {
+            document.getElementById('modal-update-budget').classList.add('hidden');
+        }
+
+        function handleSaveBudgetLimit(e) {
+            e.preventDefault();
+
+            const category = document.getElementById('budget-category-key').value;
+            const newLimit = parseInt(document.getElementById('budget-limit-input').value) || 0;
+
+            state.budgetLimits[category] = newLimit;
+            saveStateToStorage();
+
+            showToast(`Batas limit anggaran ${category} diperbarui!`, "success");
+            closeUpdateBudgetModal();
+            refreshAllUI();
+        }
+
+
+        // --- 10. CATEGORY EDIT CONTROLLER (ADMIN ACCESS FOR FULL OPTION) ---
+        function openCategoryModal() {
+            renderCategoryListInModal();
+            document.getElementById('modal-manage-categories').classList.remove('hidden');
+        }
+
+        function closeCategoryModal() {
+            document.getElementById('modal-manage-categories').classList.add('hidden');
+            // When category configurations update, budgeting displays can be affected
+            refreshAllUI();
+        }
+
+        function renderCategoryListInModal() {
+            const incomeList = document.getElementById('category-list-income');
+            const expenseList = document.getElementById('category-list-expense');
+
+            incomeList.innerHTML = '';
+            expenseList.innerHTML = '';
+
+            // Display incomes
+            state.categories.pemasukan.forEach(cat => {
+                const div = document.createElement('div');
+                div.className = "flex justify-between items-center px-4 py-2.5 hover:bg-slate-50";
+                div.innerHTML = `
+                    <span class="text-sm font-semibold text-slate-700">${cat}</span>
+                    <button onclick="handleDeleteCategory('pemasukan', '${cat}')" class="p-1 hover:bg-red-50 text-slate-400 hover:text-red-500 rounded-lg transition">
+                        <i data-lucide="trash" class="w-4 h-4"></i>
+                    </button>
+                `;
+                incomeList.appendChild(div);
+            });
+
+            // Display expenses
+            state.categories.pengeluaran.forEach(cat => {
+                const limit = state.budgetLimits[cat] || 0;
+                const div = document.createElement('div');
+                div.className = "flex justify-between items-center px-4 py-2.5 hover:bg-slate-50";
+                div.innerHTML = `
+                    <div class="flex flex-col">
+                        <span class="text-sm font-semibold text-slate-700">${cat}</span>
+                        <span class="text-[10px] text-slate-400">Limit: ${limit > 0 ? formatIDR(limit) : 'Belum Diatur'}</span>
+                    </div>
+                    <button onclick="handleDeleteCategory('pengeluaran', '${cat}')" class="p-1 hover:bg-red-50 text-slate-400 hover:text-red-500 rounded-lg transition">
+                        <i data-lucide="trash" class="w-4 h-4"></i>
+                    </button>
+                `;
+                expenseList.appendChild(div);
+            });
+
+            lucide.createIcons();
+        }
+
+        function handleAddCategory(e) {
+            e.preventDefault();
+
+            const nameInput = document.getElementById('new-cat-name');
+            const typeInput = document.getElementById('new-cat-type');
+
+            const name = nameInput.value.trim();
+            const type = typeInput.value;
+
+            if (!name) return;
+
+            // Check if exist
+            if (state.categories[type].includes(name)) {
+                showToast("Nama kategori ini sudah ada!", "warning");
+                return;
+            }
+
+            // Push to state lists
+            state.categories[type].push(name);
+            
+            // Set default limit in case of expenditure
+            if (type === 'pengeluaran') {
+                state.budgetLimits[name] = 1000000; // default 1 million Limit
+            }
+
+            saveStateToStorage();
+            nameInput.value = ''; // reset
+
+            showToast("Kategori baru berhasil ditambahkan!", "success");
+            renderCategoryListInModal();
+        }
+
+        function handleDeleteCategory(type, catName) {
+            if (confirm(`Apakah Anda yakin ingin menghapus kategori "${catName}"? Transaksi dengan kategori ini tetap ada dalam rekap data.`)) {
+                state.categories[type] = state.categories[type].filter(c => c !== catName);
+                
+                if (type === 'pengeluaran' && state.budgetLimits[catName] !== undefined) {
+                    delete state.budgetLimits[catName];
+                }
+
+                saveStateToStorage();
+                showToast(`Kategori ${catName} telah terhapus.`, "success");
+                renderCategoryListInModal();
+            }
+        }
+
+    </script>
+</body>
+</html>
